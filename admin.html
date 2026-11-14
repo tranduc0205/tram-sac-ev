@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quản Trị Trạm Sạc EV - Admin</title>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
+    <style>
+        body { font-family: Arial, sans-serif; background-color: #1e293b; color: #f8fafc; margin: 0; padding: 20px; text-align: center; }
+        .container { max-width: 500px; margin: 0 auto; }
+        .card { background: #334155; padding: 20px; border-radius: 12px; margin-bottom: 20px; box-shadow: 0 4px 10px rgba(0,0,0,0.3); }
+        h2 { color: #38bdf8; margin-bottom: 20px; }
+        .status-badge { display: inline-block; padding: 6px 14px; border-radius: 20px; font-weight: bold; font-size: 14px; margin-bottom: 10px; }
+        .status-on { background: #22c55e; color: #fff; }
+        .status-off { background: #64748b; color: #fff; }
+        .timer { font-size: 28px; font-weight: bold; margin: 10px 0; color: #fbbf24; font-family: monospace; }
+        .btn-group { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 15px; }
+        button { padding: 10px 15px; border: none; border-radius: 8px; font-weight: bold; cursor: pointer; transition: 0.2s; color: white; }
+        .btn-start { background: #0284c7; }
+        .btn-start:hover { background: #0369a1; }
+        .btn-add { background: #d97706; }
+        .btn-add:hover { background: #b45309; }
+        .btn-stop { background: #dc2626; }
+        .btn-stop:hover { background: #b91c1c; }
+    </style>
+</head>
+<body>
+
+<div class="container" id="admin-panel" style="display: none;">
+    <h2>🛠️ BẢNG ĐIỀU KHIỂN ADMIN</h2>
+
+    <!-- CỔNG 1 -->
+    <div class="card">
+        <h3>🔌 CỔNG SẠC 1 (GPIO 26)</h3>
+        <div id="p1-badge" class="status-badge status-off">ĐANG TẮT (OFF)</div>
+        <div class="timer" id="p1-time">00:00:00</div>
+        <div class="btn-group">
+            <button class="btn-start" onclick="controlPort(1, 'START')">▶️ Bật 1 Giờ</button>
+            <button class="btn-add" onclick="controlPort(1, 'ADD')">➕ Thêm 15p</button>
+            <button class="btn-stop" onclick="controlPort(1, 'STOP')">⛔ Ngắt Khẩn Cấp</button>
+        </div>
+    </div>
+
+    <!-- CỔNG 2 -->
+    <div class="card">
+        <h3>🔌 CỔNG SẠC 2 (GPIO 27)</h3>
+        <div id="p2-badge" class="status-badge status-off">ĐANG TẮT (OFF)</div>
+        <div class="timer" id="p2-time">00:00:00</div>
+        <div class="btn-group">
+            <button class="btn-start" onclick="controlPort(2, 'START')">▶️ Bật 1 Giờ</button>
+            <button class="btn-add" onclick="controlPort(2, 'ADD')">➕ Thêm 15p</button>
+            <button class="btn-stop" onclick="controlPort(2, 'STOP')">⛔ Ngắt Khẩn Cấp</button>
+        </div>
+    </div>
+    
+    <a href="index.html" style="color: #94a3b8; text-decoration: none; font-size: 14px;">← Quay lại trang Khách hàng</a>
+</div>
+
+<script>
+    // Mật khẩu đăng nhập nhanh (Mặc định: 123456)
+    const ADMIN_PASS = "123456";
+    const inputPass = prompt("Nhập mật khẩu Admin để truy cập:");
+    if (inputPass === ADMIN_PASS) {
+        document.getElementById("admin-panel").style.display = "block";
+    } else {
+        alert("Sai mật khẩu!");
+        window.location.href = "index.html";
+    }
+
+    // Kết nối Firebase của bạn
+    const firebaseConfig = {
+        databaseURL: "https://tram-sac-ev-iot-default-rtdb.asia-southeast1.firebasedatabase.app"
+    };
+    firebase.initializeApp(firebaseConfig);
+    const database = firebase.database();
+
+    let currentRemaining = { Port1: 0, Port2: 0 };
+
+    // Định dạng giây sang HH:MM:SS
+    function formatTime(sec) {
+        if (!sec || sec <= 0) return "00:00:00";
+        const h = Math.floor(sec / 3600).toString().padStart(2, '0');
+        const m = Math.floor((sec % 3600) / 60).toString().padStart(2, '0');
+        const s = (sec % 60).toString().padStart(2, '0');
+        return `${h}:${m}:${s}`;
+    }
+
+    // Lắng nghe dữ liệu Realtime
+    [1, 2].forEach(port => {
+        database.ref(`Port${port}`).on('value', (snapshot) => {
+            const data = snapshot.val() || { status: "OFF", remaining_time: 0 };
+            const badge = document.getElementById(`p${port}-badge`);
+            const timeDisplay = document.getElementById(`p${port}-time`);
+            
+            currentRemaining[`Port${port}`] = data.remaining_time || 0;
+            timeDisplay.innerText = formatTime(data.remaining_time);
+
+            if (data.status === "ON") {
+                badge.innerText = "ĐANG SẠC (ON)";
+                badge.className = "status-badge status-on";
+            } else {
+                badge.innerText = "ĐANG TẮT (OFF)";
+                badge.className = "status-badge status-off";
+            }
+        });
+    });
+
+    // Hàm điều khiển từ Admin
+    function controlPort(port, action) {
+        const ref = database.ref(`Port${port}`);
+        if (action === 'START') {
+            ref.update({ status: "ON", remaining_time: 3600 });
+        } else if (action === 'ADD') {
+            const newTime = currentRemaining[`Port${port}`] + 900; // Cộng 900 giây (15 phút)
+            ref.update({ status: "ON", remaining_time: newTime });
+        } else if (action === 'STOP') {
+            ref.update({ status: "OFF", remaining_time: 0 });
+        }
+    }
+</script>
+</body>
+</html>
