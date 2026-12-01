@@ -3,18 +3,19 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Trạm Sạc Xe Điện Thông Minh </title>
+    <title>Trạm Sạc Xe Điện Thông Minh</title>
     <!-- Firebase App & Database SDKs -->
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
     <style>
         body { font-family: Arial, sans-serif; text-align: center; background-color: #f4f7f6; margin: 0; padding: 20px; }
         .container { max-width: 450px; background: white; margin: 0 auto; padding: 25px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); }
-        h2 { color: #333; margin-bottom: 20px; }
+        h2 { color: #333; margin-bottom: 10px; }
+        .price-banner { font-size: 13px; color: #0284c7; background: #e0f2fe; padding: 6px 12px; border-radius: 20px; display: inline-block; margin-bottom: 18px; font-weight: bold; }
         .btn-group { display: flex; justify-content: space-around; margin-bottom: 20px; }
         .btn { padding: 12px 20px; font-weight: bold; border: 2px solid #007bff; background: white; color: #007bff; border-radius: 8px; cursor: pointer; transition: 0.3s; flex: 1; margin: 0 5px; }
         .btn.active { background: #007bff; color: white; }
-        .btn-time { padding: 10px 15px; border: 1px solid #ccc; background: #fff; border-radius: 6px; cursor: pointer; margin: 3px; }
+        .btn-time { padding: 10px 15px; border: 1px solid #ccc; background: #fff; border-radius: 6px; cursor: pointer; margin: 3px; font-weight: bold; }
         .btn-time.active { background: #28a745; color: white; border-color: #28a745; }
         #qr-section { margin-top: 25px; display: none; padding: 15px; border-top: 1px solid #eee; }
         #img-qr { width: 230px; height: 230px; border: 1px solid #ddd; border-radius: 8px; padding: 5px; }
@@ -25,6 +26,7 @@
 
 <div class="container">
     <h2>🔌 TRẠM SẠC XE ĐIỆN EV</h2>
+    <div class="price-banner" id="unit-price-banner">Đơn giá hiện tại: 10.000 VNĐ / Giờ</div>
 
     <p><strong>1. Chọn cổng sạc:</strong></p>
     <div class="btn-group">
@@ -56,28 +58,57 @@
     firebase.initializeApp(firebaseConfig);
     const database = firebase.database();
 
-    // --- 2. THÔNG TIN NGÂN HÀNG & GIÁ TIỀN ---
+    // --- 2. THÔNG TIN NGÂN HÀNG & GIÁ TIỀN ĐỘNG ---
     const BANK_ID = "MB";
     const ACCOUNT_NO = "0869183925";
     const ACCOUNT_NAME = "TRAN NGUYEN VIET DUC";
-    const PRICE_PER_HOUR = 10000;
+    let pricePerHour = 10000; // Tự động cập nhật theo AdminConfig/price_per_hour
 
     let selectedPort = null;
     let selectedHours = null;
     let portsStatus = { Port1: "OFF", Port2: "OFF" };
 
+    // Hàm định dạng gọn tiền trên nút (ví dụ 15000 -> 15k)
+    function formatShortPrice(amount) {
+        return amount >= 1000 ? `${Math.round(amount / 1000)}k` : `${amount}đ`;
+    }
+
+    // --- LẮNG NGHE GIÁ TIỀN TỪ TRANG ADMIN REALTIME ---
+    database.ref('AdminConfig/price_per_hour').on('value', (snapshot) => {
+        if (snapshot.exists()) {
+            pricePerHour = Number(snapshot.val()) || 10000;
+            
+            // Cập nhật banner giá ở đầu trang
+            document.getElementById('unit-price-banner').innerText = 
+                `Đơn giá hiện tại: ${pricePerHour.toLocaleString('vi-VN')} VNĐ / Giờ`;
+
+            // Cập nhật lại chữ trên 4 nút chọn thời gian
+            [1, 2, 3, 5].forEach(h => {
+                const btn = document.getElementById(`btn-t${h}`);
+                if (btn) {
+                    btn.innerText = `${h} Giờ (${formatShortPrice(h * pricePerHour)})`;
+                }
+            });
+
+            // Nếu khách đang mở mã QR thì cập nhật lại luôn số tiền trên QR
+            updateQR();
+        }
+    });
+
     // --- LẮNG NGHE TRẠNG THÁI REALTIME CỦA 2 CỔNG SẠC ---
-    database.ref('Port1/status').on('value', (snapshot) => {
-        portsStatus.Port1 = snapshot.val() || "OFF";
-        updatePortUI(1);
+    database.ref('Port1').on('value', (snapshot) => {
+        const data = snapshot.val() || { status: "OFF" };
+        portsStatus.Port1 = data.status || "OFF";
+        updatePortUI(1, data.alert);
     });
 
-    database.ref('Port2/status').on('value', (snapshot) => {
-        portsStatus.Port2 = snapshot.val() || "OFF";
-        updatePortUI(2);
+    database.ref('Port2').on('value', (snapshot) => {
+        const data = snapshot.val() || { status: "OFF" };
+        portsStatus.Port2 = data.status || "OFF";
+        updatePortUI(2, data.alert);
     });
 
-    function updatePortUI(port) {
+    function updatePortUI(port, alertState) {
         const btn = document.getElementById(`btn-p${port}`);
         if (!btn) return;
         const status = portsStatus[`Port${port}`];
@@ -94,6 +125,11 @@
                 selectedPort = null;
                 btn.classList.remove('active');
             }
+        } else if (alertState === "OVERLOAD") {
+            btn.style.background = "#f59e0b";
+            btn.style.borderColor = "#f59e0b";
+            btn.style.color = "white";
+            btn.innerText = `⚠️ CỔNG ${port} (NGẮT QUÁ TẢI)`;
         } else {
             btn.style.background = "";
             btn.style.borderColor = "#007bff";
@@ -132,7 +168,7 @@
                 return;
             }
 
-            const totalAmount = selectedHours * PRICE_PER_HOUR;
+            const totalAmount = selectedHours * pricePerHour;
             const memo = selectedPort === 1 ? "SAC01" : "SAC02";
 
             document.getElementById('summary-text').innerText = 
@@ -162,10 +198,27 @@
             }
 
             if (portToEnable) {
-                const durationSeconds = (selectedHours ? selectedHours : 1) * 3600;
+                const hoursBooked = selectedHours ? selectedHours : 1;
+                const durationSeconds = hoursBooked * 3600;
+                const paidAmount = data.transferAmount || (hoursBooked * pricePerHour);
 
-                database.ref(`${portToEnable}/status`).set('ON');
-                database.ref(`${portToEnable}/remaining_time`).set(durationSeconds);
+                database.ref(`${portToEnable}`).update({
+                    status: 'ON',
+                    remaining_time: durationSeconds,
+                    alert: 'NONE'
+                });
+
+                // Ghi lịch sử thanh toán vào bảng Nhật ký trên trang Admin
+                const now = new Date();
+                const timeStr = now.toLocaleTimeString('vi-VN') + " " + now.toLocaleDateString('vi-VN');
+                database.ref('Logs').push({
+                    time: timeStr,
+                    port: portToEnable === 'Port1' ? 'Cổng 1' : 'Cổng 2',
+                    event: 'Thanh toán VietQR',
+                    detail: `Gói ${hoursBooked}h (${Number(paidAmount).toLocaleString('vi-VN')}đ)`,
+                    level: 'ok',
+                    timestamp: Date.now()
+                });
 
                 const fieldsToRemove = ['accountNumber', 'accumulated', 'content', 'description', 'gateway', 'id', 'referenceCode', 'transactionDate', 'transferAmount', 'transferType', 'code'];
                 fieldsToRemove.forEach(field => {
