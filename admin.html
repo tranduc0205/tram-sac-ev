@@ -233,12 +233,12 @@
             <div class="kpi-card">
                 <div class="kpi-label">Cổng Đang Hoạt Động</div>
                 <div class="kpi-value" id="kpi-active-ports">0 / 2</div>
-                <div class="kpi-sub">Trạng thái đóng ngắt Relay 220V</div>
+                <div class="kpi-sub">Trạng thái đóng ngắt đầu ra 2 cổng</div>
             </div>
             <div class="kpi-card">
                 <div class="kpi-label">Tổng Công Suất Tiêu Thụ</div>
                 <div class="kpi-value" id="kpi-total-power" style="color: var(--accent-blue);">0.0 W</div>
-                <div class="kpi-sub">Đo trực tiếp qua cảm biến ACS712</div>
+                <div class="kpi-sub">Đo trực tiếp qua cảm biến dòng</div>
             </div>
             <div class="kpi-card">
                 <div class="kpi-label">Đơn Giá Dịch Vụ</div>
@@ -253,8 +253,8 @@
             <div class="port-card" id="card-port-1">
                 <div class="port-header">
                     <div>
-                        <div class="port-title">CỔNG SẠC 01 (Giám sát dòng ACS712)</div>
-                        <div class="port-gpio">Relay: GPIO 26 | Sensor: GPIO 34</div>
+                        <div class="port-title">CỔNG SẠC 01 (Giám sát & Định thời)</div>
+                        <div class="port-gpio">Output: GPIO 26 | Sensor: GPIO 34</div>
                     </div>
                     <span id="p1-badge" class="badge badge-off">SẴN SÀNG (OFF)</span>
                 </div>
@@ -297,8 +297,8 @@
             <div class="port-card" id="card-port-2">
                 <div class="port-header">
                     <div>
-                        <div class="port-title">CỔNG SẠC 02 (Điều khiển định thời)</div>
-                        <div class="port-gpio">Relay: GPIO 27 | Standard Mode</div>
+                        <div class="port-title">CỔNG SẠC 02 (Giám sát & Định thời)</div>
+                        <div class="port-gpio">Output: GPIO 27 | Sensor: GPIO 35</div>
                     </div>
                     <span id="p2-badge" class="badge badge-off">SẴN SÀNG (OFF)</span>
                 </div>
@@ -310,21 +310,21 @@
                     </div>
                     <div class="metrics-row">
                         <div class="metric-item">
-                            <span>CHẾ ĐỘ VẬN HÀNH</span>
-                            <strong style="color: var(--text-primary); font-size: 14px;">Định thời Firebase</strong>
+                            <span>DÒNG ĐIỆN TỨC THỜI</span>
+                            <strong id="p2-current">0.00 A</strong>
                         </div>
                         <div class="metric-item">
-                            <span>TRẠNG THÁI RƠ-LE</span>
-                            <strong id="p2-relay-state" style="color: var(--text-secondary); font-size: 14px;">Đang mở (Ngắt)</strong>
+                            <span>CÔNG SUẤT TIÊU THỤ</span>
+                            <strong id="p2-power">0.0 W</strong>
                         </div>
                     </div>
                     <div class="load-bar-wrap">
                         <div class="load-bar-info">
-                            <span>Trạng thái đồng bộ đám mây</span>
-                            <span>Realtime Sync</span>
+                            <span>Mức tải so với ngưỡng ngắt</span>
+                            <span id="p2-load-pct">0%</span>
                         </div>
                         <div class="load-bar-bg">
-                            <div class="load-bar-fill" id="p2-sync-bar" style="width: 100%; background: #334155;"></div>
+                            <div class="load-bar-fill" id="p2-load-bar"></div>
                         </div>
                     </div>
                 </div>
@@ -349,7 +349,7 @@
                     <input type="number" id="cfg-price" class="form-input" value="10000" step="1000">
                 </div>
                 <div class="form-group">
-                    <label>Ngưỡng dòng quá tải Cổng 1 (Ampe)</label>
+                    <label>Ngưỡng dòng quá tải (Ampe)</label>
                     <input type="number" id="cfg-limit" class="form-input" value="0.38" step="0.02">
                 </div>
                 <button class="btn-save" onclick="saveConfig()">Lưu & Đồng Bộ Xuống ESP32</button>
@@ -386,7 +386,7 @@
 <script>
     const ADMIN_PASS = "123456";
 
-    // 1. KHỞI TẠO FIREBASE TRƯỚC TIÊN (Tránh lỗi Cannot access 'database' before initialization)
+    // 1. KHỞI TẠO FIREBASE TRƯỚC TIÊN
     const firebaseConfig = {
         databaseURL: "https://tram-sac-ev-iot-default-rtdb.asia-southeast1.firebasedatabase.app"
     };
@@ -397,7 +397,7 @@
 
     let portState = {
         Port1: { status: "OFF", remaining_time: 0, current: 0, alert: "NONE" },
-        Port2: { status: "OFF", remaining_time: 0 }
+        Port2: { status: "OFF", remaining_time: 0, current: 0, alert: "NONE" }
     };
     let maxCurrentLimit = 0.38;
     let lastHeartbeatTime = 0;
@@ -452,10 +452,12 @@
         document.getElementById("kpi-active-ports").innerText = `${activeCount} / 2`;
 
         const p1Power = (portState.Port1.status === "ON" ? (portState.Port1.current || 0) * 220 : 0);
-        document.getElementById("kpi-total-power").innerText = `${p1Power.toFixed(1)} W`;
+        const p2Power = (portState.Port2.status === "ON" ? (portState.Port2.current || 0) * 220 : 0);
+        document.getElementById("kpi-total-power").innerText = `${(p1Power + p2Power).toFixed(1)} W`;
     }
 
     function initFirebaseListeners() {
+        // Cấu hình AdminConfig
         database.ref('AdminConfig').on('value', (snap) => {
             const cfg = snap.val() || {};
             const price = cfg.price_per_hour || 10000;
@@ -467,71 +469,50 @@
             document.getElementById("kpi-limit-sub").innerText = `Ngưỡng bảo vệ quá tải: ${maxCurrentLimit} A`;
         });
 
-        database.ref('Port1').on('value', (snap) => {
-            const data = snap.val() || { status: "OFF", remaining_time: 0, current: 0, alert: "NONE" };
-            const prevAlert = portState.Port1.alert;
-            portState.Port1 = data;
+        // Lắng nghe Cổng 1 và Cổng 2 đồng nhất
+        [1, 2].forEach(port => {
+            database.ref(`Port${port}`).on('value', (snap) => {
+                const data = snap.val() || { status: "OFF", remaining_time: 0, current: 0, alert: "NONE" };
+                const prevAlert = portState[`Port${port}`].alert;
+                portState[`Port${port}`] = data;
 
-            const card = document.getElementById("card-port-1");
-            const badge = document.getElementById("p1-badge");
-            document.getElementById("p1-time").innerText = formatTime(data.remaining_time);
+                const card = document.getElementById(`card-port-${port}`);
+                const badge = document.getElementById(`p${port}-badge`);
+                document.getElementById(`p${port}-time`).innerText = formatTime(data.remaining_time);
 
-            const amps = data.status === "ON" ? (data.current || 0) : 0;
-            const watts = amps * 220;
-            document.getElementById("p1-current").innerText = `${amps.toFixed(2)} A`;
-            document.getElementById("p1-power").innerText = `${watts.toFixed(1)} W`;
+                const amps = data.status === "ON" ? (data.current || 0) : 0;
+                const watts = amps * 220;
+                document.getElementById(`p${port}-current`).innerText = `${amps.toFixed(2)} A`;
+                document.getElementById(`p${port}-power`).innerText = `${watts.toFixed(1)} W`;
 
-            const pct = Math.min(100, Math.round((amps / maxCurrentLimit) * 100));
-            const bar = document.getElementById("p1-load-bar");
-            document.getElementById("p1-load-pct").innerText = `${pct}% (${amps.toFixed(2)}/${maxCurrentLimit}A)`;
-            bar.style.width = `${pct}%`;
-            bar.style.background = pct > 85 ? "var(--accent-red)" : (pct > 60 ? "var(--accent-amber)" : "var(--accent-green)");
+                const pct = Math.min(100, Math.round((amps / maxCurrentLimit) * 100));
+                const bar = document.getElementById(`p${port}-load-bar`);
+                document.getElementById(`p${port}-load-pct`).innerText = `${pct}% (${amps.toFixed(2)}/${maxCurrentLimit}A)`;
+                bar.style.width = `${pct}%`;
+                bar.style.background = pct > 85 ? "var(--accent-red)" : (pct > 60 ? "var(--accent-amber)" : "var(--accent-green)");
 
-            if (data.alert === "OVERLOAD") {
-                card.classList.add("alert-overload");
-                badge.innerText = "NGẮT QUÁ TẢI!";
-                badge.className = "badge badge-err";
-                if (prevAlert !== "OVERLOAD") {
-                    writeLog("Cổng 1", "Ngắt quá tải", `Dòng vượt ngưỡng ${maxCurrentLimit}A`, "warn");
-                }
-            } else {
-                card.classList.remove("alert-overload");
-                if (data.status === "ON") {
-                    badge.innerText = "ĐANG SẠC (ON)";
-                    badge.className = "badge badge-on";
+                if (data.alert === "OVERLOAD") {
+                    card.classList.add("alert-overload");
+                    badge.innerText = "NGẮT QUÁ TẢI!";
+                    badge.className = "badge badge-err";
+                    if (prevAlert !== "OVERLOAD") {
+                        writeLog(`Cổng ${port}`, "Ngắt quá tải", `Dòng vượt ngưỡng ${maxCurrentLimit}A`, "warn");
+                    }
                 } else {
-                    badge.innerText = "SẴN SÀNG (OFF)";
-                    badge.className = "badge badge-off";
+                    card.classList.remove("alert-overload");
+                    if (data.status === "ON") {
+                        badge.innerText = "ĐANG SẠC (ON)";
+                        badge.className = "badge badge-on";
+                    } else {
+                        badge.innerText = "SẴN SÀNG (OFF)";
+                        badge.className = "badge badge-off";
+                    }
                 }
-            }
-            updateKPIs();
+                updateKPIs();
+            });
         });
 
-        database.ref('Port2').on('value', (snap) => {
-            const data = snap.val() || { status: "OFF", remaining_time: 0 };
-            portState.Port2 = data;
-
-            const badge = document.getElementById("p2-badge");
-            const relayText = document.getElementById("p2-relay-state");
-            const syncBar = document.getElementById("p2-sync-bar");
-            document.getElementById("p2-time").innerText = formatTime(data.remaining_time);
-
-            if (data.status === "ON") {
-                badge.innerText = "ĐANG SẠC (ON)";
-                badge.className = "badge badge-on";
-                relayText.innerText = "Đang đóng (Cấp điện)";
-                relayText.style.color = "var(--accent-green)";
-                syncBar.style.background = "var(--accent-green)";
-            } else {
-                badge.innerText = "SẴN SÀNG (OFF)";
-                badge.className = "badge badge-off";
-                relayText.innerText = "Đang mở (Ngắt)";
-                relayText.style.color = "var(--text-secondary)";
-                syncBar.style.background = "#334155";
-            }
-            updateKPIs();
-        });
-
+        // Nhịp tim ESP32
         database.ref('System/heartbeat').on('value', (snap) => {
             if (snap.exists()) {
                 lastHeartbeatTime = Date.now();
@@ -551,6 +532,7 @@
             }
         }, 2000);
 
+        // Nhật ký vận hành
         database.ref('Logs').limitToLast(20).on('value', (snap) => {
             const tbody = document.getElementById("logs-tbody");
             const val = snap.val();
@@ -621,7 +603,7 @@
         link.click();
     }
 
-    // 2. GỌI MỞ DASHBOARD Ở CUỐI CÙNG SAU KHI MỌI BIẾN ĐÃ SẴN SÀNG
+    // 2. MỞ DASHBOARD Ở CUỐI CÙNG SAU KHI ĐÃ KHỞI TẠO XONG
     if (sessionStorage.getItem("ev_admin_auth") === "true") {
         showDashboard();
     }
