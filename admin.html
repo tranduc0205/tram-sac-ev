@@ -386,6 +386,23 @@
 <script>
     const ADMIN_PASS = "123456";
 
+    // 1. KHỞI TẠO FIREBASE TRƯỚC TIÊN (Tránh lỗi Cannot access 'database' before initialization)
+    const firebaseConfig = {
+        databaseURL: "https://tram-sac-ev-iot-default-rtdb.asia-southeast1.firebasedatabase.app"
+    };
+    if (!firebase.apps.length) {
+        firebase.initializeApp(firebaseConfig);
+    }
+    const database = firebase.database();
+
+    let portState = {
+        Port1: { status: "OFF", remaining_time: 0, current: 0, alert: "NONE" },
+        Port2: { status: "OFF", remaining_time: 0 }
+    };
+    let maxCurrentLimit = 0.38;
+    let lastHeartbeatTime = 0;
+    let logsCache = [];
+
     function checkLogin() {
         const val = document.getElementById("pass-input").value;
         if (val === ADMIN_PASS) {
@@ -406,25 +423,6 @@
         document.getElementById("dashboard").style.display = "block";
         initFirebaseListeners();
     }
-
-    if (sessionStorage.getItem("ev_admin_auth") === "true") {
-        showDashboard();
-    }
-
-    // Kết nối Firebase
-    const firebaseConfig = {
-        databaseURL: "https://tram-sac-ev-iot-default-rtdb.asia-southeast1.firebasedatabase.app"
-    };
-    firebase.initializeApp(firebaseConfig);
-    const database = firebase.database();
-
-    let portState = {
-        Port1: { status: "OFF", remaining_time: 0, current: 0, alert: "NONE" },
-        Port2: { status: "OFF", remaining_time: 0 }
-    };
-    let maxCurrentLimit = 0.38;
-    let lastHeartbeatTime = 0;
-    let logsCache = [];
 
     function formatTime(sec) {
         if (!sec || sec <= 0) return "00:00:00";
@@ -458,7 +456,6 @@
     }
 
     function initFirebaseListeners() {
-        // 1. Cấu hình AdminConfig
         database.ref('AdminConfig').on('value', (snap) => {
             const cfg = snap.val() || {};
             const price = cfg.price_per_hour || 10000;
@@ -470,7 +467,6 @@
             document.getElementById("kpi-limit-sub").innerText = `Ngưỡng bảo vệ quá tải: ${maxCurrentLimit} A`;
         });
 
-        // 2. Lắng nghe Cổng 1 (Có dòng điện & Cảnh báo quá tải)
         database.ref('Port1').on('value', (snap) => {
             const data = snap.val() || { status: "OFF", remaining_time: 0, current: 0, alert: "NONE" };
             const prevAlert = portState.Port1.alert;
@@ -485,14 +481,12 @@
             document.getElementById("p1-current").innerText = `${amps.toFixed(2)} A`;
             document.getElementById("p1-power").innerText = `${watts.toFixed(1)} W`;
 
-            // Thanh tải
             const pct = Math.min(100, Math.round((amps / maxCurrentLimit) * 100));
             const bar = document.getElementById("p1-load-bar");
             document.getElementById("p1-load-pct").innerText = `${pct}% (${amps.toFixed(2)}/${maxCurrentLimit}A)`;
             bar.style.width = `${pct}%`;
             bar.style.background = pct > 85 ? "var(--accent-red)" : (pct > 60 ? "var(--accent-amber)" : "var(--accent-green)");
 
-            // Trạng thái & Cảnh báo quá tải
             if (data.alert === "OVERLOAD") {
                 card.classList.add("alert-overload");
                 badge.innerText = "NGẮT QUÁ TẢI!";
@@ -513,7 +507,6 @@
             updateKPIs();
         });
 
-        // 3. Lắng nghe Cổng 2
         database.ref('Port2').on('value', (snap) => {
             const data = snap.val() || { status: "OFF", remaining_time: 0 };
             portState.Port2 = data;
@@ -539,26 +532,25 @@
             updateKPIs();
         });
 
-        // 4. Giám sát nhịp tim (Heartbeat) của ESP32
         database.ref('System/heartbeat').on('value', (snap) => {
             if (snap.exists()) {
                 lastHeartbeatTime = Date.now();
+                const el = document.getElementById("kpi-esp-status");
+                const sub = document.getElementById("kpi-esp-sub");
+                el.innerHTML = `<span class="dot dot-online"></span> <span style="color: var(--accent-green);">ONLINE</span>`;
+                sub.innerText = "ESP32 đang đồng bộ thời gian thực";
             }
         });
 
         setInterval(() => {
-            const el = document.getElementById("kpi-esp-status");
-            const sub = document.getElementById("kpi-esp-sub");
-            if (lastHeartbeatTime > 0 && (Date.now() - lastHeartbeatTime) < 6000) {
-                el.innerHTML = `<span class="dot dot-online"></span> <span style="color: var(--accent-green);">ONLINE</span>`;
-                sub.innerText = "ESP32 đang đồng bộ thời gian thực";
-            } else {
+            if (lastHeartbeatTime > 0 && (Date.now() - lastHeartbeatTime) >= 6000) {
+                const el = document.getElementById("kpi-esp-status");
+                const sub = document.getElementById("kpi-esp-sub");
                 el.innerHTML = `<span class="dot dot-offline"></span> <span style="color: var(--accent-red);">OFFLINE</span>`;
                 sub.innerText = "Mất tín hiệu từ mạch ESP32 (>6s)";
             }
         }, 2000);
 
-        // 5. Lắng nghe Nhật ký (20 dòng mới nhất)
         database.ref('Logs').limitToLast(20).on('value', (snap) => {
             const tbody = document.getElementById("logs-tbody");
             const val = snap.val();
@@ -627,6 +619,11 @@
         link.href = URL.createObjectURL(blob);
         link.download = `Bao_Cao_Tram_Sac_${new Date().toISOString().slice(0,10)}.csv`;
         link.click();
+    }
+
+    // 2. GỌI MỞ DASHBOARD Ở CUỐI CÙNG SAU KHI MỌI BIẾN ĐÃ SẴN SÀNG
+    if (sessionStorage.getItem("ev_admin_auth") === "true") {
+        showDashboard();
     }
 </script>
 </body>
