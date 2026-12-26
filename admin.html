@@ -30,11 +30,9 @@
             min-height: 100vh;
         }
 
-        /* Màn hình đăng nhập */
         #login-overlay {
             position: fixed; inset: 0; background: var(--bg-main);
-            display: flex; align-items: center; justify-content: center; z-index: 1000;
-            padding: 20px;
+            display: flex; align-items: center; justify-content: center; z-index: 1000; padding: 20px;
         }
         .login-box {
             background: var(--bg-card); border: 1px solid var(--border-color);
@@ -51,18 +49,15 @@
         .login-input:focus { border-color: var(--accent-blue); }
         .login-btn {
             width: 100%; padding: 12px; border-radius: 8px; border: none;
-            background: #0284c7; color: white; font-weight: 600; font-size: 14px;
-            cursor: pointer; transition: 0.2s;
+            background: #0284c7; color: white; font-weight: 600; font-size: 14px; cursor: pointer;
         }
         .login-btn:hover { background: #0369a1; }
         #login-error { color: var(--accent-red); font-size: 13px; margin-top: 10px; display: none; }
 
-        /* Topbar */
         .topbar {
             background: var(--bg-card); border-bottom: 1px solid var(--border-color);
             padding: 14px 24px; display: flex; justify-content: space-between;
-            align-items: center; flex-wrap: wrap; gap: 12px;
-            position: sticky; top: 0; z-index: 100;
+            align-items: center; flex-wrap: wrap; gap: 12px; position: sticky; top: 0; z-index: 100;
         }
         .brand { display: flex; align-items: center; gap: 12px; }
         .brand-icon {
@@ -72,7 +67,7 @@
         }
         .brand-title h1 { font-size: 16px; font-weight: 700; }
         .brand-title span { font-size: 12px; color: var(--text-secondary); }
-        .topbar-actions { display: flex; align-items: center; gap: 12px; }
+        .topbar-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
         .btn-outline {
             padding: 8px 14px; border-radius: 8px; border: 1px solid var(--border-color);
             background: transparent; color: var(--text-secondary); font-size: 13px;
@@ -82,7 +77,6 @@
 
         .main-container { max-width: 1220px; margin: 0 auto; padding: 24px; }
 
-        /* KPI Grid */
         .kpi-grid {
             display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
             gap: 16px; margin-bottom: 24px;
@@ -98,14 +92,13 @@
         .dot-online { background: var(--accent-green); box-shadow: 0 0 8px var(--accent-green); }
         .dot-offline { background: var(--accent-red); box-shadow: 0 0 8px var(--accent-red); }
 
-        /* Thẻ Quản lý Barie & Siêu âm */
         .gate-card {
             background: var(--bg-card); border: 1px solid var(--border-color);
             border-radius: 14px; padding: 20px 24px; margin-bottom: 24px;
             display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 20px;
         }
         .gate-card.gate-locked { border: 2px solid var(--accent-red); background: rgba(239, 68, 68, 0.05); }
-        .gate-info-group { display: flex; flex-wrap: wrap; gap: 24px; align-items: center; }
+        .gate-info-group { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; }
         .sensor-pill {
             background: var(--bg-main); border: 1px solid var(--border-color);
             padding: 8px 14px; border-radius: 8px; font-size: 13px;
@@ -113,7 +106,6 @@
         .sensor-pill strong { font-family: 'JetBrains Mono', monospace; }
         .gate-actions { display: flex; gap: 10px; }
 
-        /* Ports Grid */
         .ports-grid {
             display: grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
             gap: 20px; margin-bottom: 24px;
@@ -167,7 +159,6 @@
         .btn-stop { background: #dc2626; }
         .btn-stop:hover { background: #b91c1c; }
 
-        /* Khu vực dưới: Cấu hình & Nhật ký */
         .bottom-grid { display: grid; grid-template-columns: 380px 1fr; gap: 20px; }
         @media (max-width: 950px) { .bottom-grid { grid-template-columns: 1fr; } }
 
@@ -204,7 +195,6 @@
 </head>
 <body>
 
-<!-- MÀN HÌNH ĐĂNG NHẬP -->
 <div id="login-overlay">
     <div class="login-box">
         <h2>Đăng Nhập Quản Trị Trạm Sạc</h2>
@@ -215,24 +205,23 @@
     </div>
 </div>
 
-<!-- GIAO DIỆN CHÍNH -->
 <div id="dashboard" style="display: none;">
     <header class="topbar">
         <div class="brand">
             <div class="brand-icon">⚡</div>
             <div class="brand-title">
                 <h1>TRẠM SẠC XE ĐIỆN IOT — ADMIN CONSOLE</h1>
-                <span>Giám sát điện năng, Barie chống chiếm chỗ & Định thời sạc</span>
+                <span>Giám sát điện năng, Barie chống chiếm chỗ & Hệ sinh thái 3 trạm</span>
             </div>
         </div>
         <div class="topbar-actions">
+            <a href="map.html" class="btn-outline">🗺️ Bản Đồ 3 Trạm</a>
             <a href="index.html" class="btn-outline">↗ Trang Khách Hàng</a>
             <button class="btn-outline" onclick="logout()">Đăng xuất</button>
         </div>
     </header>
 
     <main class="main-container">
-        <!-- 4 THẺ KPI TỔNG QUAN -->
         <section class="kpi-grid">
             <div class="kpi-card">
                 <div class="kpi-label">Kết Nối Phần Cứng (ESP32)</div>
@@ -258,7 +247,17 @@
             </div>
         </section>
 
-        <!-- THANH ĐIỀU KHIỂN BARIE CỔNG & CẢM BIẾN SIÊU ÂM -->
+        <!-- QUẢN LÝ HỆ SINH THÁI 3 TRẠM -->
+        <section class="panel-card" style="margin-bottom: 24px;">
+            <div class="panel-header">
+                <div class="panel-title">🗺️ Quản Lý Trạng Thái Hệ Sinh Thái (3 Trạm)</div>
+            </div>
+            <div id="admin-stations-list" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px;">
+                <div style="color: var(--text-secondary); font-size: 13px;">Đang tải danh sách trạm...</div>
+            </div>
+        </section>
+
+        <!-- BARIE & SIÊU ÂM -->
         <section class="gate-card" id="gate-panel">
             <div>
                 <div style="font-size: 15px; font-weight: 700; margin-bottom: 4px;">🚧 Kiểm Soát Barie Cổng & Chống Chiếm Chỗ (Servo + 2 Siêu Âm)</div>
@@ -284,9 +283,8 @@
             </div>
         </section>
 
-        <!-- 2 CỔNG SẠC CHI TIẾT -->
+        <!-- 2 CỔNG SẠC -->
         <section class="ports-grid">
-            <!-- CỔNG 1 -->
             <div class="port-card" id="card-port-1">
                 <div class="port-header">
                     <div>
@@ -295,7 +293,6 @@
                     </div>
                     <span id="p1-badge" class="badge badge-off">SẴN SÀNG (OFF)</span>
                 </div>
-
                 <div class="telemetry-box">
                     <div class="timer-row">
                         <span class="timer-label">THỜI GIAN CÒN LẠI</span>
@@ -321,7 +318,6 @@
                         </div>
                     </div>
                 </div>
-
                 <div class="controls-grid">
                     <button class="btn-ctrl btn-test" onclick="controlPort(1, 'TEST')">Test 15s</button>
                     <button class="btn-ctrl btn-start" onclick="controlPort(1, 'START')">Nạp 1 Gói</button>
@@ -330,7 +326,6 @@
                 </div>
             </div>
 
-            <!-- CỔNG 2 -->
             <div class="port-card" id="card-port-2">
                 <div class="port-header">
                     <div>
@@ -339,7 +334,6 @@
                     </div>
                     <span id="p2-badge" class="badge badge-off">SẴN SÀNG (OFF)</span>
                 </div>
-
                 <div class="telemetry-box">
                     <div class="timer-row">
                         <span class="timer-label">THỜI GIAN CÒN LẠI</span>
@@ -365,7 +359,6 @@
                         </div>
                     </div>
                 </div>
-
                 <div class="controls-grid">
                     <button class="btn-ctrl btn-test" onclick="controlPort(2, 'TEST')">Test 15s</button>
                     <button class="btn-ctrl btn-start" onclick="controlPort(2, 'START')">Nạp 1 Gói</button>
@@ -375,7 +368,7 @@
             </div>
         </section>
 
-        <!-- CẤU HÌNH TỪ XA & BẢNG NHẬT KÝ -->
+        <!-- CẤU HÌNH & NHẬT KÝ -->
         <section class="bottom-grid">
             <div class="panel-card">
                 <div class="panel-header">
@@ -442,9 +435,7 @@
     const firebaseConfig = {
         databaseURL: "https://tram-sac-ev-iot-default-rtdb.asia-southeast1.firebasedatabase.app"
     };
-    if (!firebase.apps.length) {
-        firebase.initializeApp(firebaseConfig);
-    }
+    if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
     const database = firebase.database();
 
     let portState = {
@@ -489,12 +480,8 @@
         const now = new Date();
         const timeStr = now.toLocaleTimeString('vi-VN') + " " + now.toLocaleDateString('vi-VN');
         database.ref('Logs').push({
-            time: timeStr,
-            port: portName,
-            event: eventType,
-            detail: detail,
-            level: level,
-            timestamp: Date.now()
+            time: timeStr, port: portName, event: eventType,
+            detail: detail, level: level, timestamp: Date.now()
         });
     }
 
@@ -510,7 +497,45 @@
     }
 
     function initFirebaseListeners() {
-        // Cấu hình AdminConfig
+        // Quản lý 3 trạm trên Firebase
+        database.ref('Stations').on('value', (snap) => {
+            const stations = snap.val() || {};
+            const wrap = document.getElementById('admin-stations-list');
+            if (!wrap) return;
+            const entries = Object.entries(stations);
+            if (!entries.length) {
+                wrap.innerHTML = `<div style="color: var(--text-secondary); font-size: 13px;">Chưa có dữ liệu nhánh /Stations trên Firebase.</div>`;
+                return;
+            }
+            wrap.innerHTML = entries.map(([id, st]) => {
+                const isEnabled = !!st.enabled;
+                const total = Number(st.total_ports) || 2;
+                const free = st.isReal
+                    ? (portState.Port1.status === "OFF" ? 1 : 0) + (portState.Port2.status === "OFF" ? 1 : 0)
+                    : (typeof st.free_ports === 'number' ? st.free_ports : 0);
+                return `
+                    <div style="background: var(--bg-main); border: 1px solid var(--border-color); border-radius: 10px; padding: 14px;">
+                        <div style="font-weight: 700; font-size: 14px; margin-bottom: 4px;">${st.name || id}</div>
+                        <div style="font-size: 12px; color: var(--text-secondary); margin-bottom: 8px;">
+                            Trạng thái: <strong style="color: ${isEnabled ? 'var(--accent-green)' : 'var(--accent-red)'}">
+                                ${isEnabled ? 'ĐANG MỞ' : 'ĐANG TẮT'}
+                            </strong> • Trống: <strong>${free}/${total}</strong> cổng
+                        </div>
+                        <div style="display: flex; gap: 6px;">
+                            <button class="btn-ctrl ${isEnabled ? 'btn-stop' : 'btn-start'}" style="flex: 1;"
+                                onclick="database.ref('Stations/${id}/enabled').set(${!isEnabled})">
+                                ${isEnabled ? 'Tắt trạm' : 'Bật mở'}
+                            </button>
+                            ${!st.isReal ? `
+                                <button class="btn-ctrl btn-test" onclick="database.ref('Stations/${id}/free_ports').set(${Math.max(0, free - 1)})">-</button>
+                                <button class="btn-ctrl btn-add" onclick="database.ref('Stations/${id}/free_ports').set(${Math.min(total, free + 1)})">+</button>
+                            ` : ''}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        });
+
         database.ref('AdminConfig').on('value', (snap) => {
             const cfg = snap.val() || {};
             const price = cfg.price_per_pack || 5000;
@@ -529,7 +554,6 @@
             document.getElementById("kpi-limit-sub").innerText = `Ân hạn: ${grace}s | Ngưỡng tải: ${maxCurrentLimit} A`;
         });
 
-        // Trạng thái Barie & 2 Siêu âm
         database.ref('Gate').on('value', (snap) => {
             const g = snap.val() || {};
             const panel = document.getElementById("gate-panel");
@@ -558,7 +582,6 @@
             feeText.innerText = `${Number(fee).toLocaleString('vi-VN')} đ`;
         });
 
-        // Lắng nghe Cổng 1 và Cổng 2
         [1, 2].forEach(port => {
             database.ref(`Port${port}`).on('value', (snap) => {
                 const data = snap.val() || { status: "OFF", remaining_time: 0, current: 0, alert: "NONE" };
@@ -601,27 +624,21 @@
             });
         });
 
-        // Nhịp tim ESP32
         database.ref('System/heartbeat').on('value', (snap) => {
             if (snap.exists()) {
                 lastHeartbeatTime = Date.now();
-                const el = document.getElementById("kpi-esp-status");
-                const sub = document.getElementById("kpi-esp-sub");
-                el.innerHTML = `<span class="dot dot-online"></span> <span style="color: var(--accent-green);">ONLINE</span>`;
-                sub.innerText = "ESP32 đang đồng bộ thời gian thực";
+                document.getElementById("kpi-esp-status").innerHTML = `<span class="dot dot-online"></span> <span style="color: var(--accent-green);">ONLINE</span>`;
+                document.getElementById("kpi-esp-sub").innerText = "ESP32 đang đồng bộ thời gian thực";
             }
         });
 
         setInterval(() => {
             if (lastHeartbeatTime > 0 && (Date.now() - lastHeartbeatTime) >= 6000) {
-                const el = document.getElementById("kpi-esp-status");
-                const sub = document.getElementById("kpi-esp-sub");
-                el.innerHTML = `<span class="dot dot-offline"></span> <span style="color: var(--accent-red);">OFFLINE</span>`;
-                sub.innerText = "Mất tín hiệu từ mạch ESP32 (>6s)";
+                document.getElementById("kpi-esp-status").innerHTML = `<span class="dot dot-offline"></span> <span style="color: var(--accent-red);">OFFLINE</span>`;
+                document.getElementById("kpi-esp-sub").innerText = "Mất tín hiệu từ mạch ESP32 (>6s)";
             }
         }, 2000);
 
-        // Nhật ký vận hành
         database.ref('Logs').limitToLast(20).on('value', (snap) => {
             const tbody = document.getElementById("logs-tbody");
             const val = snap.val();
@@ -648,11 +665,8 @@
 
     function controlGate(cmd) {
         database.ref('Gate').update({ command: cmd });
-        if (cmd === 'OPEN_NOW') {
-            writeLog("Barie Cổng", "Mở cổng & Xóa phạt", "Admin xác nhận mở barie thủ công", "ok");
-        } else {
-            writeLog("Barie Cổng", "Đóng cổng", "Admin kích hoạt đóng barie thủ công", "warn");
-        }
+        if (cmd === 'OPEN_NOW') writeLog("Barie Cổng", "Mở cổng & Xóa phạt", "Admin xác nhận mở barie thủ công", "ok");
+        else writeLog("Barie Cổng", "Đóng cổng", "Admin kích hoạt đóng barie thủ công", "warn");
     }
 
     function controlPort(port, action) {
