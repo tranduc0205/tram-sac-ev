@@ -1,10 +1,9 @@
 <!DOCTYPE html>
-<html lang="vi"> 
+<html lang="vi">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Trạm Sạc Xe Điện Thông Minh</title>
-    <!-- Firebase App & Database SDKs -->
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -43,238 +42,107 @@
             width: 100%;
             max-width: 480px;
             background: var(--card-bg);
-            padding: 28px 24px;
+            padding: 24px;
             border-radius: 20px;
             box-shadow: 0 20px 35px -10px rgba(15, 23, 42, 0.08), 0 4px 10px -2px rgba(15, 23, 42, 0.04);
             border: 1px solid rgba(226, 232, 240, 0.9);
         }
 
-        /* Header */
-        .header {
-            text-align: center;
-            margin-bottom: 24px;
-        }
-
-        .header h2 {
-            font-size: 22px;
-            font-weight: 800;
-            letter-spacing: -0.3px;
-            color: var(--text-main);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 8px;
-            margin-bottom: 10px;
-        }
-
-        .price-banner {
+        .back-link {
             display: inline-flex;
             align-items: center;
             gap: 6px;
             font-size: 13px;
             font-weight: 600;
             color: var(--primary-dark);
-            background: #e0f2fe;
-            border: 1px solid #bae6fd;
-            padding: 6px 14px;
-            border-radius: 999px;
+            text-decoration: none;
+            margin-bottom: 14px;
+        }
+        .back-link:hover { text-decoration: underline; }
+
+        .header { text-align: center; margin-bottom: 20px; }
+        .header h2 {
+            font-size: 22px; font-weight: 800; letter-spacing: -0.3px;
+            color: var(--text-main); display: flex; align-items: center;
+            justify-content: center; gap: 8px; margin-bottom: 6px;
+        }
+        .station-sub {
+            font-size: 13px; font-weight: 600; color: var(--text-muted); margin-bottom: 10px;
+        }
+        .price-banner {
+            display: inline-flex; align-items: center; gap: 6px;
+            font-size: 13px; font-weight: 600; color: var(--primary-dark);
+            background: #e0f2fe; border: 1px solid #bae6fd;
+            padding: 6px 14px; border-radius: 999px;
         }
 
-        /* Step labels */
         .step-label {
-            font-size: 14px;
-            font-weight: 700;
-            color: var(--text-main);
-            margin: 20px 0 10px;
-            display: flex;
-            align-items: center;
-            gap: 6px;
+            font-size: 14px; font-weight: 700; color: var(--text-main);
+            margin: 20px 0 10px; display: flex; align-items: center; gap: 6px;
         }
 
-        /* 1. Chọn cổng sạc */
-        .port-grid {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 12px;
-        }
-
+        .port-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
         .btn-port {
-            appearance: none;
-            background: #ffffff;
-            border: 2px solid var(--border);
-            border-radius: 14px;
-            padding: 16px 12px;
-            cursor: pointer;
-            transition: all 0.2s ease;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            gap: 6px;
-            color: var(--text-main);
+            appearance: none; background: #ffffff; border: 2px solid var(--border);
+            border-radius: 14px; padding: 16px 12px; cursor: pointer;
+            transition: all 0.2s ease; display: flex; flex-direction: column;
+            align-items: center; justify-content: center; gap: 6px; color: var(--text-main);
         }
-
-        .btn-port:hover:not(.busy) {
-            border-color: var(--primary);
-            background: #f0f9ff;
-            transform: translateY(-1px);
-        }
-
-        .btn-port .port-name {
-            font-size: 15px;
-            font-weight: 700;
-            color: inherit;
-        }
-
+        .btn-port:hover:not(.busy) { border-color: var(--primary); background: #f0f9ff; transform: translateY(-1px); }
+        .btn-port .port-name { font-size: 15px; font-weight: 700; color: inherit; }
         .btn-port .port-status {
-            font-size: 11px;
-            font-weight: 600;
-            padding: 3px 9px;
-            border-radius: 999px;
-            background: #f1f5f9;
-            color: var(--text-muted);
-            letter-spacing: 0.2px;
+            font-size: 11px; font-weight: 600; padding: 3px 9px; border-radius: 999px;
+            background: #f1f5f9; color: var(--text-muted); letter-spacing: 0.2px;
         }
-
-        /* Khi cổng được chọn (Fix triệt để lỗi chìm chữ) */
         .btn-port.active {
             background: linear-gradient(135deg, #0284c7, #0369a1);
-            border-color: #0369a1;
-            color: #ffffff;
+            border-color: #0369a1; color: #ffffff;
             box-shadow: 0 8px 18px -4px rgba(2, 132, 199, 0.45);
         }
+        .btn-port.active .port-name { color: #ffffff; }
+        .btn-port.active .port-status { background: rgba(255, 255, 255, 0.2); color: #ffffff; }
+        .btn-port.busy { background: #fef2f2; border-color: #fca5a5; color: var(--danger); cursor: not-allowed; }
+        .btn-port.busy .port-status { background: var(--danger); color: #ffffff; }
+        .btn-port.overload { background: #fffbeb; border-color: #fcd34d; color: var(--warning); }
+        .btn-port.overload .port-status { background: var(--warning); color: #ffffff; }
 
-        .btn-port.active .port-name {
-            color: #ffffff;
-        }
-
-        .btn-port.active .port-status {
-            background: rgba(255, 255, 255, 0.2);
-            color: #ffffff;
-        }
-
-        /* Khi cổng đang sạc (ON) */
-        .btn-port.busy {
-            background: #fef2f2;
-            border-color: #fca5a5;
-            color: var(--danger);
-            cursor: not-allowed;
-        }
-
-        .btn-port.busy .port-status {
-            background: var(--danger);
-            color: #ffffff;
-        }
-
-        /* Khi cổng bị ngắt quá tải (OVERLOAD) */
-        .btn-port.overload {
-            background: #fffbeb;
-            border-color: #fcd34d;
-            color: var(--warning);
-        }
-
-        .btn-port.overload .port-status {
-            background: var(--warning);
-            color: #ffffff;
-        }
-
-        /* 2. Chọn thời gian sạc */
-        .time-grid {
-            display: grid;
-            grid-template-columns: repeat(2, 1fr);
-            gap: 10px;
-        }
-
+        .time-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
         .btn-time {
-            appearance: none;
-            background: #ffffff;
-            border: 1.5px solid var(--border);
-            border-radius: 12px;
-            padding: 12px 10px;
-            font-size: 13.5px;
-            font-weight: 600;
-            color: var(--text-main);
-            cursor: pointer;
-            transition: all 0.2s ease;
+            appearance: none; background: #ffffff; border: 1.5px solid var(--border);
+            border-radius: 12px; padding: 12px 10px; font-size: 13.5px;
+            font-weight: 600; color: var(--text-main); cursor: pointer; transition: all 0.2s ease;
         }
-
-        .btn-time:hover {
-            border-color: var(--success);
-            background: #f0fdf4;
-        }
-
+        .btn-time:hover { border-color: var(--success); background: #f0fdf4; }
         .btn-time.active {
             background: linear-gradient(135deg, #16a34a, #15803d);
-            border-color: #15803d;
-            color: #ffffff;
+            border-color: #15803d; color: #ffffff;
             box-shadow: 0 6px 14px -4px rgba(22, 163, 74, 0.4);
         }
 
-        /* 3. Khu vực VietQR */
         #qr-section {
-            margin-top: 24px;
-            display: none;
-            padding-top: 20px;
-            border-top: 1px dashed var(--border);
-            text-align: center;
+            margin-top: 24px; display: none; padding-top: 20px;
+            border-top: 1px dashed var(--border); text-align: center;
         }
-
         .summary-pill {
-            background: #f0f9ff;
-            border: 1px solid #bae6fd;
-            color: #0369a1;
-            font-size: 14px;
-            font-weight: 700;
-            padding: 10px 14px;
-            border-radius: 12px;
-            margin-bottom: 14px;
+            background: #f0f9ff; border: 1px solid #bae6fd; color: #0369a1;
+            font-size: 14px; font-weight: 700; padding: 10px 14px;
+            border-radius: 12px; margin-bottom: 14px;
         }
-
-        .qr-hint {
-            font-size: 13px;
-            color: var(--text-muted);
-            margin-bottom: 12px;
-        }
-
+        .qr-hint { font-size: 13px; color: var(--text-muted); margin-bottom: 12px; }
         .qr-card {
-            background: #ffffff;
-            border: 1px solid var(--border);
-            border-radius: 16px;
-            padding: 14px;
-            display: inline-block;
-            box-shadow: 0 6px 16px rgba(15, 23, 42, 0.05);
-            width: 100%;
-            max-width: 280px;
+            background: #ffffff; border: 1px solid var(--border); border-radius: 16px;
+            padding: 14px; display: inline-block; box-shadow: 0 6px 16px rgba(15, 23, 42, 0.05);
+            width: 100%; max-width: 280px;
         }
-
-        #img-qr {
-            width: 100%;
-            max-width: 240px;
-            height: auto;
-            border-radius: 10px;
-            display: block;
-            margin: 0 auto;
-        }
-
+        #img-qr { width: 100%; max-width: 240px; height: auto; border-radius: 10px; display: block; margin: 0 auto; }
         .auto-status {
-            margin-top: 12px;
-            font-size: 12px;
-            color: var(--text-muted);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 6px;
+            margin-top: 12px; font-size: 12px; color: var(--text-muted);
+            display: flex; align-items: center; justify-content: center; gap: 6px;
         }
-
         .pulse-dot {
-            width: 8px;
-            height: 8px;
-            background: var(--success);
-            border-radius: 50%;
-            display: inline-block;
-            animation: pulse 1.5s infinite;
+            width: 8px; height: 8px; background: var(--success); border-radius: 50%;
+            display: inline-block; animation: pulse 1.5s infinite;
         }
-
         @keyframes pulse {
             0%, 100% { opacity: 1; transform: scale(1); }
             50% { opacity: 0.4; transform: scale(0.85); }
@@ -284,8 +152,11 @@
 <body>
 
 <div class="container">
+    <a href="map.html" class="back-link">← Xem bản đồ các trạm</a>
+
     <div class="header">
         <h2>⚡ TRẠM SẠC XE ĐIỆN EV</h2>
+        <div class="station-sub" id="station-name-label">Trạm 01 - Mô hình IoT chính</div>
         <div class="price-banner" id="unit-price-banner">Đơn giá hiện tại: 10.000 VNĐ / Giờ</div>
     </div>
 
@@ -323,18 +194,27 @@
 </div>
 
 <script>
-    // --- 1. CẤU HÌNH FIREBASE DATABASE ---
     const firebaseConfig = {
         databaseURL: "https://tram-sac-ev-iot-default-rtdb.asia-southeast1.firebasedatabase.app"
     };
     firebase.initializeApp(firebaseConfig);
     const database = firebase.database();
 
-    // --- 2. THÔNG TIN NGÂN HÀNG & GIÁ TIỀN ĐỘNG ---
+    // Đọc tên trạm từ URL ?station=Tram1 (nếu có)
+    const urlParams = new URLSearchParams(window.location.search);
+    const stationId = urlParams.get('station');
+    if (stationId) {
+        database.ref(`Stations/${stationId}/name`).once('value', snap => {
+            if (snap.exists()) {
+                document.getElementById('station-name-label').innerText = snap.val();
+            }
+        });
+    }
+
     const BANK_ID = "MB";
     const ACCOUNT_NO = "0869183925";
     const ACCOUNT_NAME = "TRAN NGUYEN VIET DUC";
-    let pricePerHour = 10000; // Tự động cập nhật theo AdminConfig/price_per_hour
+    let pricePerHour = 10000;
 
     let selectedPort = null;
     let selectedHours = null;
@@ -344,26 +224,19 @@
         return amount >= 1000 ? `${Math.round(amount / 1000)}k` : `${amount}đ`;
     }
 
-    // --- LẮNG NGHE GIÁ TIỀN TỪ TRANG ADMIN REALTIME ---
     database.ref('AdminConfig/price_per_hour').on('value', (snapshot) => {
         if (snapshot.exists()) {
             pricePerHour = Number(snapshot.val()) || 10000;
-            
-            document.getElementById('unit-price-banner').innerText = 
+            document.getElementById('unit-price-banner').innerText =
                 `Đơn giá hiện tại: ${pricePerHour.toLocaleString('vi-VN')} VNĐ / Giờ`;
-
             [1, 2, 3, 5].forEach(h => {
                 const btn = document.getElementById(`btn-t${h}`);
-                if (btn) {
-                    btn.innerText = `${h} Giờ (${formatShortPrice(h * pricePerHour)})`;
-                }
+                if (btn) btn.innerText = `${h} Giờ (${formatShortPrice(h * pricePerHour)})`;
             });
-
             updateQR();
         }
     });
 
-    // --- LẮNG NGHE TRẠNG THÁI REALTIME CỦA 2 CỔNG SẠC ---
     database.ref('Port1').on('value', (snapshot) => {
         const data = snapshot.val() || { status: "OFF" };
         portsStatus.Port1 = data.status || "OFF";
@@ -382,14 +255,11 @@
         if (!btn || !badge) return;
         const status = portsStatus[`Port${port}`];
 
-        // Xóa class trạng thái cũ (không dùng inline style để tránh đè chữ)
         btn.classList.remove('busy', 'overload');
-
         if (status === "ON") {
             btn.classList.remove('active');
             btn.classList.add('busy');
             badge.innerText = "ĐANG SẠC";
-            
             if (selectedPort === port) {
                 document.getElementById('qr-section').style.display = 'none';
                 alert(`⚠️ Cổng ${port} hiện đang có xe sạc. Vui lòng chọn cổng khác!`);
@@ -408,7 +278,6 @@
             alert(`⛔ Cổng ${port} đang có xe sạc! Bạn vui lòng chọn cổng còn trống.`);
             return;
         }
-
         selectedPort = port;
         [1, 2].forEach(p => {
             const btn = document.getElementById(`btn-p${p}`);
@@ -418,7 +287,6 @@
                 badge.innerText = "SẴN SÀNG";
             }
         });
-
         const activeBtn = document.getElementById(`btn-p${port}`);
         activeBtn.classList.add('active');
         if (!activeBtn.classList.contains('overload')) {
@@ -443,47 +311,34 @@
                 document.getElementById('qr-section').style.display = 'none';
                 return;
             }
-
             const totalAmount = selectedHours * pricePerHour;
             const memo = selectedPort === 1 ? "SAC01" : "SAC02";
-
-            document.getElementById('summary-text').innerText = 
+            document.getElementById('summary-text').innerText =
                 `⚡ CỔNG ${selectedPort} • ${selectedHours} Giờ → ${totalAmount.toLocaleString('vi-VN')} VNĐ`;
-
             const qrUrl = `https://img.vietqr.io/image/${BANK_ID}-${ACCOUNT_NO}-compact2.png?amount=${totalAmount}&addInfo=${memo}&accountName=${encodeURIComponent(ACCOUNT_NAME)}`;
-            
             document.getElementById('img-qr').src = qrUrl;
             document.getElementById('qr-section').style.display = 'block';
         }
     }
 
-    // --- LẮNG NGHE WEBHOOK SEPAY VỀ FIREBASE ---
     database.ref('/').on('value', (snapshot) => {
         const data = snapshot.val();
         if (!data) return;
-
         const content = data.content || (data.status && data.status.content) || "";
-
         if (content) {
             let portToEnable = null;
-            
-            if (content.includes('SAC01')) {
-                portToEnable = 'Port1';
-            } else if (content.includes('SAC02')) {
-                portToEnable = 'Port2';
-            }
+            if (content.includes('SAC01')) portToEnable = 'Port1';
+            else if (content.includes('SAC02')) portToEnable = 'Port2';
 
             if (portToEnable) {
                 const hoursBooked = selectedHours ? selectedHours : 1;
                 const durationSeconds = hoursBooked * 3600;
                 const paidAmount = data.transferAmount || (hoursBooked * pricePerHour);
-
                 database.ref(`${portToEnable}`).update({
                     status: 'ON',
                     remaining_time: durationSeconds,
                     alert: 'NONE'
                 });
-
                 const now = new Date();
                 const timeStr = now.toLocaleTimeString('vi-VN') + " " + now.toLocaleDateString('vi-VN');
                 database.ref('Logs').push({
@@ -494,12 +349,8 @@
                     level: 'ok',
                     timestamp: Date.now()
                 });
-
                 const fieldsToRemove = ['accountNumber', 'accumulated', 'content', 'description', 'gateway', 'id', 'referenceCode', 'transactionDate', 'transferAmount', 'transferType', 'code'];
-                fieldsToRemove.forEach(field => {
-                    database.ref(field).remove();
-                });
-
+                fieldsToRemove.forEach(field => database.ref(field).remove());
                 alert(`🎉 Thanh toán thành công! ${portToEnable === 'Port1' ? 'CỔNG 1' : 'CỔNG 2'} đã được kích hoạt.`);
             }
         }
